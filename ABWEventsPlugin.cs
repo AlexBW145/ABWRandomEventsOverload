@@ -38,7 +38,7 @@ public class ABWEventsPlugin : BaseUnityPlugin
 {
     internal const string PLUGIN_GUID = "alexbw145.bbplus.eventsoverload";
     private const string PLUGIN_NAME = "AlexBW145's Events Overload";
-    private const string PLUGIN_VERSION = "1.0.9";
+    private const string PLUGIN_VERSION = "1.0.10";
 
     internal static new ManualLogSource Logger;
     internal static AssetManager assets = new AssetManager();
@@ -501,6 +501,8 @@ This is actually an early access release...", false);*/
             string[] files = Directory.GetFiles(Path.Combine(AssetLoader.GetModPath(this), "Texture2D", "EditorUI"));
             for (int i = 0; i < files.Length; i++)
                 assets.Add(Path.GetFileNameWithoutExtension(files[i]), AssetLoader.SpriteFromTexture2D(AssetLoader.TextureFromFile(files[i]), 1f));
+            assets.Add("TrafficTroubleTunnel_Rightway", AssetLoader.TextureFromMod(this, "Texture2D", "TrafficTrouble", "TrafficTunnel_Right_Transparent.png"));
+            assets.Add("TrafficTroubleTunnel_Wrongway", AssetLoader.TextureFromMod(this, "Texture2D", "TrafficTrouble", "TrafficTunnel_Wrong_Transparent.png"));
         }
         if (Chainloader.PluginInfos.ContainsKey("alexbw145.baldiplus.pinedebug"))
         {
@@ -705,13 +707,14 @@ This is actually an early access release...", false);*/
         DestroyImmediate(trafficTrouble.roadPrefab.transform.GetChild(0).GetComponent<MeshCollider>());
         trafficTrouble.roadPrefab.transform.GetChild(0).position += Vector3.down * 10f;
         trafficTrouble.roadPrefab.transform.GetChild(0).rotation = Quaternion.Euler(90f, 0f, 0f);
-        var trafficTunnel = Instantiate(Resources.FindObjectsOfTypeAll<StandardDoor>().Last(), MTM101BaldiDevAPI.prefabTransform).gameObject.AddComponent<TrafficTroubleTunnel>();
+        var trafficTunnel = Instantiate(Resources.FindObjectsOfTypeAll<Door_SwingingOneWay>().Last(x => x.name == "Door_SwingingOneWay_EventSpawner" && x.IsPrefab()), MTM101BaldiDevAPI.prefabTransform).gameObject.SwapComponent<Door_SwingingOneWay, TrafficTroubleTunnel>();
         trafficTunnel.gameObject.name = "TrafficTroubleTunnel";
-        var otherdoor = trafficTunnel.GetComponent<StandardDoor>();
+        trafficTunnel.ReflectionSetVariable("eventSpawnerDoor", false);
+#if false
+        var otherdoor = trafficTunnel.GetComponent<SwingDoor>();
         trafficTunnel.walls = otherdoor.doors;
         DestroyImmediate(otherdoor);
-        var window = Resources.FindObjectsOfTypeAll<Window>().Last();
-        trafficTunnel.mapSprite = window.ReflectionGetVariable("mapClosedSprite") as Sprite;
+#endif
         Material tunnelMat = Instantiate(Resources.FindObjectsOfTypeAll<WindowObject>().Last().overlay[0]);
         tunnelMat.name = "TTTunnelOverlay";
         tunnelMat.SetMainTexture(assets.Get<Texture2D>("TrafficTrouble/Tunnel"));
@@ -733,6 +736,13 @@ This is actually an early access release...", false);*/
         trafficTrouble.tunnelRoomGroup.potentialRooms = [new() { selection = trafficRoom, weight = 99}];
         assets.Add("TTRoom", trafficRoom);
         assets.Add("TTTunnel", trafficTunnel);
+        var tunnelRight = Instantiate(tunnelMat);
+        tunnelRight.name = "TTTunnelOverlay_Right";
+        tunnelRight.SetMainTexture(assets.Get<Texture2D>("TrafficTroubleTunnel_Rightway"));
+        var tunnelWrong = Instantiate(tunnelMat);
+        tunnelWrong.name = "TTTunnelOverlay_Wrong";
+        tunnelWrong.SetMainTexture(assets.Get<Texture2D>("TrafficTroubleTunnel_Wrongway"));
+        assets.Add<Material[]>("TTStudioTunnel", [tunnelRight, tunnelWrong]);
 
         TrafficTroubleCar trafficCar = new NPCBuilder<TrafficTroubleCar>(Info)
             .SetName("Traffic Trouble Car")

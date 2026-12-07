@@ -65,7 +65,7 @@ internal static class StudioAdds
         visual.GetComponent<BoxCollider>().center = new Vector3(0f, 5f, 5f);
         //
         var tunnel = ABWEventsPlugin.assets.Get<TrafficTroubleTunnel>("TTTunnel");
-        EditorInterface.AddDoor<DoorDisplay>("traffictrouble_placement", DoorIngameStatus.AlwaysDoorNoSmart, tunnel.mask.First(), tunnel.overlayOpen);
+        EditorInterface.AddDoor<DoorDisplay>("traffictrouble_placement", DoorIngameStatus.AlwaysDoorNoSmart, tunnel.mask.First(), ABWEventsPlugin.assets.Get<Material[]>("TTStudioTunnel"));
         LevelStudioPlugin.Instance.defaultRoomTextures.Add("traffictrouble_room", new("Black", "Black", "Black"));
         visual = EditorInterface.AddTileBasedObjectVisual("nightmares_placement", LevelLoaderPlugin.Instance.tileBasedObjectPrefabs["nightmares_placement"].gameObject);
         visual.AddComponent<SphereCollider>().radius = 5f;

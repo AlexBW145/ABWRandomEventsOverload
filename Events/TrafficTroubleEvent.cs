@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using MTM101BaldAPI;
 using MTM101BaldAPI.Registers.Buttons;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace ABWEvents.Events;
 
 public class TrafficTroubleEvent : RandomEvent
 {
-    private static Texture2D dark = Resources.FindObjectsOfTypeAll<Texture2D>().Last(x => x.name == "BlackTexture" && x.isReadable);
+    private static Texture2D dark = Resources.FindObjectsOfTypeAll<Texture2D>().Last(x => x.name == "BlackTexture" && x.isReadable && x.IsPrefab());
     [SerializeField] internal Material[] roads = new Material[16];
     [SerializeField] internal GameObject roadPrefab;
     [SerializeField] internal RoomCategory cat;
@@ -118,12 +119,12 @@ public class TrafficTroubleEvent : RandomEvent
     {
         base.PremadeSetup();
         var premadeElevators = ec.rooms.FindAll(x => x.category == cat && x.type == RoomType.Room).SelectMany(x => x.cells).ToList();
-        var possibleCombinations = new List<Tuple<Cell, Cell>>();
+        var possibleCombinations = new List<Tuple<Door, Door>>();
         for (int elv = 0; elv < premadeElevators.Count; elv++)
         {
-            var otherelvs = premadeElevators.Where(x => x != premadeElevators[elv]).ToList();
+            var otherelvs = premadeElevators.Where(x => x != premadeElevators[elv] && x.doors.Count != 0).ToList();
             for (int other = 0; other < otherelvs.Count; other++)
-                possibleCombinations.Add(new Tuple<Cell, Cell>(premadeElevators[elv], otherelvs[other]));
+                possibleCombinations.Add(new Tuple<Door, Door>(premadeElevators[elv].doors[0], otherelvs[other].doors[0]));
         }
         premadeElevators.Clear();
         for (int elv = 0; elv < possibleCombinations.Count; elv++)
@@ -202,12 +203,12 @@ public class TrafficTroubleEvent : RandomEvent
     {
         base.AfterUpdateSetup(rng);
         var elevators = ec.rooms.FindAll(x => x.category == cat && x.type == RoomType.Room).SelectMany(x => x.cells).ToList();
-        var possibleCombinations = new List<Tuple<Cell, Cell>>();
+        var possibleCombinations = new List<Tuple<Door, Door>>();
         for (int elv = 0; elv < elevators.Count; elv++)
         {
-            var otherelvs = elevators.Where(x => x != elevators[elv]).ToList();
+            var otherelvs = elevators.Where(x => x != elevators[elv] && x.doors.Count != 0).ToList();
             for (int other = 0; other < otherelvs.Count; other++)
-                possibleCombinations.Add(new Tuple<Cell, Cell>(elevators[elv], otherelvs[other]));
+                possibleCombinations.Add(new Tuple<Door, Door>(elevators[elv].doors[0], otherelvs[other].doors[0]));
         }
         for (int elv = 0; elv < possibleCombinations.Count; elv++)
         {
@@ -377,9 +378,9 @@ public class TrafficTroubleEvent : RandomEvent
         return elevatorRoom;
     }
 
-    private bool GenerateRoad(Cell elevator, Cell connectTo)
+    private bool GenerateRoad(Door elevator, Door connectTo)
     {
-        if (ec.FindPath(elevator.position, connectTo.position, PathType.Nav, out var path))
+        if (ec.FindPath(elevator.bTile.position, connectTo.bTile.position, PathType.Nav, out var path))
         {
             try // I had issues and that one thing was hindering my brain.
             {
@@ -444,6 +445,7 @@ public class TrafficTroubleEvent : RandomEvent
     }
 }
 
+#if false
 public class TrafficTroubleTunnel : Door
 {
     private Texture2D[] bg = new Texture2D[2];
@@ -544,6 +546,43 @@ public class TrafficTroubleTunnel : Door
     {
     }
 }
+#else
+public class TrafficTroubleTunnel : Door_SwingingOneWay
+{
+    public override void Initialize()
+    {
+        base.Initialize();
+        TrafficTroubleEvent.tempOpenTunnels += TempOpenBlockedSide;
+        TrafficTroubleEvent.tempCloseTunnels += TempCloseBlockedSide;
+    }
+
+    public override void UnInitialize()
+    {
+        base.UnInitialize();
+        OnDestroy();
+    }
+
+    private void OnDestroy()
+    {
+        TrafficTroubleEvent.tempOpenTunnels -= TempOpenBlockedSide;
+        TrafficTroubleEvent.tempCloseTunnels -= TempCloseBlockedSide;
+    }
+
+    private void TempOpenBlockedSide()
+    {
+        ec.FreezeNavigationUpdates(freeze: true);
+        bTile.Block(direction.GetOpposite(), block: false);
+        ec.FreezeNavigationUpdates(freeze: false);
+    }
+
+    private void TempCloseBlockedSide()
+    {
+        ec.FreezeNavigationUpdates(freeze: true);
+        bTile.Block(direction.GetOpposite(), block: true);
+        ec.FreezeNavigationUpdates(freeze: false);
+    }
+}
+#endif
 [Serializable]
 internal class SpriteRotationGuideMap : SpriteRotationMap
 {
