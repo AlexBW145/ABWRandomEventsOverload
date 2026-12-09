@@ -65,7 +65,8 @@ class EventPatches
         x?.npc == null);
     }
 
-    private static FieldInfo _fleeStates = AccessTools.DeclaredField(typeof(TapePlayer), "fleeStates");
+#if false
+    private static readonly FieldInfo _fleeStates = AccessTools.DeclaredField(typeof(TapePlayer), "fleeStates");
     [HarmonyPatch(typeof(TapePlayer), "Cooldown", MethodType.Enumerator), HarmonyTranspiler]
     static IEnumerable<CodeInstruction> TapeUndo(IEnumerable<CodeInstruction> instructions) => new CodeMatcher(instructions) // There will be a null error exception in base game because of the students, balders, and even worse...
         .Start()
@@ -111,7 +112,7 @@ class EventPatches
         })
         )
         .InstructionEnumeration();
-
+#endif
     [HarmonyPatch(typeof(Navigator), "Update"), HarmonyPostfix]
     static void TheyWalkThroughWalls(Navigator __instance, ref List<Vector3> ___destinationPoints)
     {
@@ -191,7 +192,7 @@ class EventPatches
         }
     }
 
-    private static MethodInfo _IncreaseItemSelection = AccessTools.Method(typeof(ItemManager), "IncreaseItemSelection");
+    private static readonly MethodInfo _IncreaseItemSelection = AccessTools.Method(typeof(ItemManager), "IncreaseItemSelection");
     [HarmonyPatch(typeof(ItemManager), nameof(ItemManager.AddItem), [typeof(ItemObject), typeof(Pickup)]), HarmonyPrefix]
     static bool SpikeBallPickups(ItemObject item, Pickup pickup, ItemManager __instance, ref bool __result, ref bool[] ___slotLocked)
     {

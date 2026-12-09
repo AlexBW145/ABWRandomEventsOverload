@@ -214,10 +214,9 @@ public class GnatEntity : NPC
     }
 }
 
-public class Gnat_StateBase : NpcState
+public class Gnat_StateBase(GnatEntity gnat) : NpcState(gnat)
 {
-    protected GnatEntity gnat;
-    public Gnat_StateBase(GnatEntity gnat) : base(gnat) { this.gnat = gnat; }
+    protected GnatEntity gnat = gnat;
 
     private Entity target;
 
@@ -293,10 +292,8 @@ public class Gnat_StateBase : NpcState
     }
 }
 
-public class Gnat_DoNothing : Gnat_StateBase
+public class Gnat_DoNothing(GnatEntity gnat) : Gnat_StateBase(gnat)
 {
-    public Gnat_DoNothing(GnatEntity gnat) : base(gnat) { }
-
     public override void Enter()
     {
         base.Enter();
@@ -320,10 +317,9 @@ public class Gnat_DoNothing : Gnat_StateBase
     }
 }
 
-public class Gnat_Cooldown : Gnat_StateBase
+public class Gnat_Cooldown(GnatEntity gnat) : Gnat_StateBase(gnat)
 {
     private float coolDown = 9f;
-    public Gnat_Cooldown(GnatEntity gnat) : base(gnat) { }
 
     public override void Initialize()
     {
@@ -356,10 +352,9 @@ public class Gnat_Cooldown : Gnat_StateBase
     }
 }
 
-public class Gnat_Returning : Gnat_StateBase
+public class Gnat_Returning(GnatEntity gnat, IntVector2 home) : Gnat_StateBase(gnat)
 {
-    private IntVector2 home;
-    public Gnat_Returning(GnatEntity gnat, IntVector2 home) : base(gnat) { this.home = home; }
+    private IntVector2 home = home;
 
     public override void Enter()
     {

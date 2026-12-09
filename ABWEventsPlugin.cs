@@ -512,8 +512,9 @@ This is actually an early access release...", false);*/
         }
     }
 
-    private static FieldInfo _eventJingleOverride = AccessTools.Field(typeof(RandomEvent), "eventJingleOverride");
-    private static FieldInfo _eventIntro = AccessTools.Field(typeof(RandomEvent), "eventIntro");
+    private static readonly FieldInfo 
+        _eventJingleOverride = AccessTools.Field(typeof(RandomEvent), "eventJingleOverride"),
+        _eventIntro = AccessTools.Field(typeof(RandomEvent), "eventIntro");
 
     private IEnumerator PreLoad()
     {
@@ -1653,7 +1654,7 @@ public class HyperEventSelection
 
 public static class ABWEventExtensions
 {
-    private static FieldInfo _eventJingleOverride = AccessTools.Field(typeof(RandomEvent), "eventJingleOverride");
+    private static readonly FieldInfo _eventJingleOverride = AccessTools.Field(typeof(RandomEvent), "eventJingleOverride");
     private static bool MarkAsHyper(this RandomEvent hyperevent)
     {
         if (ABWEventsPlugin.hyperEvents.Contains(hyperevent))

@@ -21,8 +21,9 @@ namespace ABWEvents.LevelStudio;
 
 internal static class StudioAdds
 {
-    internal readonly static List<string> editorHyperEvents = new List<string>();
-    internal readonly static List<string> editorBonusEvents = new List<string>();
+    internal readonly static List<string> 
+        editorHyperEvents = new List<string>(),
+        editorBonusEvents = new List<string>();
 
     internal static void AddStuffToLevelStudio()
     {

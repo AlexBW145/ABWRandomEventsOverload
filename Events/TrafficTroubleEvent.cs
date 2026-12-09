@@ -600,7 +600,7 @@ public class TrafficTroubleCar : NPC
     [SerializeField] internal float speed = 35f;
     private float sightedCooldown;
     [SerializeField] internal AnimatedSpriteRotator rotatorMan;
-    private static FieldInfo _sheet = AccessTools.DeclaredField(typeof(AnimatedSpriteRotator), "spriteMap");
+    private static readonly FieldInfo _sheet = AccessTools.DeclaredField(typeof(AnimatedSpriteRotator), "spriteMap");
     [SerializeField] internal SpriteRotationGuideMap guidemapserialize;
 
     private void Awake()
@@ -656,12 +656,11 @@ public class TrafficTroubleCar : NPC
     }
 }
 
-public class TrafficTroubleCar_Wandering : NpcState
+public class TrafficTroubleCar_Wandering(TrafficTroubleCar car, Vector3 endPos) : NpcState(car)
 {
-    protected TrafficTroubleCar car;
-    private Vector3 destination;
+    protected TrafficTroubleCar car = car;
+    private Vector3 destination = endPos;
     private float _rotation, timeSinceIdling;
-    public TrafficTroubleCar_Wandering(TrafficTroubleCar car, Vector3 endPos) : base(car) { this.car = car; destination = endPos; }
 
     public override void Enter()
     {

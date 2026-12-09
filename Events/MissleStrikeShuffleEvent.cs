@@ -186,11 +186,9 @@ public class MissleStrikeShuffleGuy : NPC
     }
 }
 
-public class MissleStrikeShuffleGuy_StateBase : NpcState
+public class MissleStrikeShuffleGuy_StateBase(MissleStrikeShuffleGuy guy) : NpcState(guy)
 {
-    protected MissleStrikeShuffleGuy guy;
-    
-    public MissleStrikeShuffleGuy_StateBase(MissleStrikeShuffleGuy guy) : base(guy) { this.guy = guy; }
+    protected MissleStrikeShuffleGuy guy = guy;
 
     public override void DestinationEmpty()
     {
@@ -306,7 +304,7 @@ public class MissleStrikeImpact : MonoBehaviour
                 Instantiate(explodedPre, collided.transform.position, default, null).transform.localScale = collided.transform.localScale;
                 var cell = ec.CellFromPosition(collided.transform.position);
                 var renderContainer = collided.GetComponent<RendererContainer>();
-                if (renderContainer && renderContainer.renderers.Any(r => cell.renderers.Contains(r)))
+                if (renderContainer && renderContainer.renderers.Any(cell.renderers.Contains))
                     cell.renderers.RemoveAll(x => renderContainer.renderers.Contains(x));
                 Destroy(collided.gameObject);
             }

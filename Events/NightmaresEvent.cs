@@ -298,11 +298,10 @@ public class NightmareEntity : NPC
     }
 }
 
-public class NightmareEntity_StateBase : NpcState
+public class NightmareEntity_StateBase(NightmareEntity nightmare) : NpcState(nightmare)
 {
-    protected NightmareEntity nightmare;
+    protected NightmareEntity nightmare = nightmare;
     private float walkDelay;
-    public NightmareEntity_StateBase(NightmareEntity nightmare) : base(nightmare) { this.nightmare = nightmare; }
 
     public override void Enter()
     {
@@ -347,10 +346,9 @@ public class NightmareEntity_StateBase : NpcState
     }
 }
 
-public class NightmareEntity_AttackBase : NightmareEntity_StateBase
+public class NightmareEntity_AttackBase(NightmareEntity nightmare, PlayerManager player) : NightmareEntity_StateBase(nightmare)
 {
-    protected PlayerManager target;
-    public NightmareEntity_AttackBase(NightmareEntity nightmare, PlayerManager player) : base(nightmare) { target = player; }
+    protected PlayerManager target = player;
 
     public override void Enter()
     {
@@ -375,12 +373,8 @@ public class NightmareEntity_AttackBase : NightmareEntity_StateBase
 }
 
 #region CRAWLING
-public class CrawlingHorror_StateBase : NightmareEntity_StateBase
+public class CrawlingHorror_StateBase(NightmareEntity nightmare) : NightmareEntity_StateBase(nightmare)
 {
-    public CrawlingHorror_StateBase(NightmareEntity nightmare) : base(nightmare)
-    {
-    }
-
     protected override void Attack(PlayerManager player)
     {
         nightmare.Snds();
@@ -388,12 +382,8 @@ public class CrawlingHorror_StateBase : NightmareEntity_StateBase
     }
 }
 
-public class CrawlingHorror_Attacking : NightmareEntity_AttackBase
+public class CrawlingHorror_Attacking(NightmareEntity nightmare, PlayerManager player) : NightmareEntity_AttackBase(nightmare, player)
 {
-    public CrawlingHorror_Attacking(NightmareEntity nightmare, PlayerManager player) : base(nightmare, player)
-    {
-    }
-
     public override void DestinationEmpty()
     {
         base.DestinationEmpty();
@@ -418,12 +408,8 @@ public class CrawlingHorror_Attacking : NightmareEntity_AttackBase
 #endregion
 
 #region TERROR
-public class Terrorbeak_StateBase : NightmareEntity_StateBase
+public class Terrorbeak_StateBase(NightmareEntity nightmare) : NightmareEntity_StateBase(nightmare)
 {
-    public Terrorbeak_StateBase(NightmareEntity nightmare) : base(nightmare)
-    {
-    }
-
     protected override void Attack(PlayerManager player)
     {
         nightmare.Snds();
@@ -431,12 +417,8 @@ public class Terrorbeak_StateBase : NightmareEntity_StateBase
     }
 }
 
-public class Terrorbeak_Attacking : NightmareEntity_AttackBase
+public class Terrorbeak_Attacking(NightmareEntity nightmare, PlayerManager player) : NightmareEntity_AttackBase(nightmare, player)
 {
-    public Terrorbeak_Attacking(NightmareEntity nightmare, PlayerManager player) : base(nightmare, player)
-    {
-    }
-
     public override void DestinationEmpty()
     {
         base.DestinationEmpty();

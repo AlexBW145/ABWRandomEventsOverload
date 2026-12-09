@@ -10,7 +10,7 @@ namespace ABWEvents.Events;
 public class MysteryEvent : BonusEventBase
 {
     private RandomEventMetadata[] eventsPossible;
-    private static FieldInfo 
+    private static readonly FieldInfo 
         _eventTime = AccessTools.DeclaredField(typeof(RandomEvent), "eventTime"),
         ecEvents = AccessTools.DeclaredField(typeof(EnvironmentController), "events");
 

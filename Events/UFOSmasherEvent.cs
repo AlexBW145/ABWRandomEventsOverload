@@ -177,10 +177,8 @@ public class UFOEntity : NPC
     }
 }
 
-public class UFOEntity_StateBase : NpcState
+public class UFOEntity_StateBase(UFOEntity ufo) : NpcState(ufo)
 {
-    public UFOEntity_StateBase(UFOEntity ufo) : base(ufo) { }
-
     public override void Enter()
     {
         base.Enter();

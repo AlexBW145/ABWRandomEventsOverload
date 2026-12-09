@@ -180,10 +180,9 @@ public class TokenOutrunGuy : NPC
     }
 }
 
-public class TokenOutrunGuy_StateBase : NpcState
+public class TokenOutrunGuy_StateBase(TokenOutrunGuy guy) : NpcState(guy)
 {
-    protected TokenOutrunGuy guy;
-    public TokenOutrunGuy_StateBase(TokenOutrunGuy guy) : base(guy) { this.guy = guy; }
+    protected TokenOutrunGuy guy = guy;
 
     public override void PlayerSighted(PlayerManager player)
     {
@@ -218,10 +217,8 @@ public class TokenOutrunGuy_StateBase : NpcState
     }
 }
 
-public class TokenOutrunGuy_Active : TokenOutrunGuy_StateBase
+public class TokenOutrunGuy_Active(TokenOutrunGuy guy) : TokenOutrunGuy_StateBase(guy)
 {
-    public TokenOutrunGuy_Active(TokenOutrunGuy guy) : base(guy) { }
-
     public override void Enter()
     {
         base.Enter();
@@ -229,10 +226,8 @@ public class TokenOutrunGuy_Active : TokenOutrunGuy_StateBase
     }
 }
 
-public class TokenOutrunGuy_Leaving : TokenOutrunGuy_StateBase
+public class TokenOutrunGuy_Leaving(TokenOutrunGuy guy) : TokenOutrunGuy_StateBase(guy)
 {
-    public TokenOutrunGuy_Leaving(TokenOutrunGuy guy) : base(guy) { }
-
     public override void Enter()
     {
         base.Enter();

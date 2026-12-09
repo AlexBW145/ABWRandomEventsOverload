@@ -63,7 +63,7 @@ public class MissleStrikeShuffleGameManager : BaseGameManager
         }
     }
 
-    private static MethodInfo _EndSequence = AccessTools.Method(typeof(CoreGameManager), "EndSequence");
+    private static readonly MethodInfo _EndSequence = AccessTools.Method(typeof(CoreGameManager), "EndSequence");
     public void EndGame()
     {
         var player = ec.Players[0];

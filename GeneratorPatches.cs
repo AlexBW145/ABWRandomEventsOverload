@@ -15,7 +15,7 @@ namespace ABWEvents.Patches;
 [HarmonyPatch]
 class GeneratorPatches
 {
-    private static MethodInfo FrameShouldEnd = AccessTools.DeclaredMethod(typeof(LevelBuilder), "FrameShouldEnd");
+    private static readonly MethodInfo FrameShouldEnd = AccessTools.DeclaredMethod(typeof(LevelBuilder), "FrameShouldEnd");
     private static readonly CodeMatch[] matchingTimeOut = [
         new CodeMatch(OpCodes.Ldarg_0),
         new CodeMatch(CodeInstruction.LoadField(AccessTools.Method(typeof(LevelGenerator), nameof(LevelGenerator.Generate)).GetCustomAttribute<StateMachineAttribute>().StateMachineType, "<timeOutEvent>5__12")),
@@ -164,8 +164,9 @@ class GeneratorPatches
         }
     }
 
-    private static FieldInfo _events = AccessTools.Field(typeof(EnvironmentController), "events");
-    private static FieldInfo _eventTimes = AccessTools.Field(typeof(EnvironmentController), "eventTimes");
+    private static readonly FieldInfo 
+        _events = AccessTools.Field(typeof(EnvironmentController), "events"), 
+        _eventTimes = AccessTools.Field(typeof(EnvironmentController), "eventTimes");
     [HarmonyPatch(typeof(LevelLoader), "Load", MethodType.Enumerator), HarmonyTranspiler]
     static IEnumerable<CodeInstruction> BonusEventSet(IEnumerable<CodeInstruction> instructions)
     {
